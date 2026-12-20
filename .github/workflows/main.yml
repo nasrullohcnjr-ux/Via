@@ -1,4 +1,4 @@
-name: Build HNpos APK
+name: Build Hnpos APK
 
 on:
   push:
@@ -30,13 +30,13 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleDebug
 
-      - name: Rename APK to HNpos.apk
+      - name: Rename APK to Hnpos.apk
         run: |
           mkdir -p output-apk
-          cp app/build/outputs/apk/debug/*.apk output-apk/HNpos.apk
+          cp app/build/outputs/apk/debug/*.apk output-apk/Hnpos.apk
 
-      - name: Upload HNpos APK
+      - name: Upload Hnpos APK
         uses: actions/upload-artifact@v4
         with:
-          name: HNpos-apk
-          path: output-apk/HNpos.apk
+          name: Hnpos-apk
+          path: output-apk/Hnpos.apk
