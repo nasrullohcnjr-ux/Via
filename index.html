@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Surat Pendek — Pesan Singkat</title>
+  <style>
+    :root {
+      --paper: #F7F3EA;
+      --paper-card: #FFFDF9;
+      --ink: #2B2623;
+      --ink-muted: #786E65;
+      --wax: #9E2A2B;
+      --wax-light: #F3E5E5;
+      --gold: #B08968;
+      --border: #E4DDD0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Georgia", "Times New Roman", serif;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+    header {
+      padding: 20px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      background: var(--paper);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand-title {
+      font-size: 20px;
+      font-weight: normal;
+      letter-spacing: 0.4px;
+      margin: 0;
+    }
+    .brand-sub {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      letter-spacing: 0.5px;
+    }
+    .seal-counter {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11px;
+      color: var(--wax);
+      background: var(--wax-light);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .container { padding: 16px; max-width: 540px; margin: 0 auto; }
+
+    /* Tabs */
+    .nav-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .pill {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink-muted);
+      border-radius: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--ink);
+      color: var(--paper-card);
+      border-color: var(--ink);
+    }
+
+    /* Lembar Tulis Surat */
+    .letter-sheet {
+      background: var(--paper-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 4px 20px rgba(43, 38, 35, 0.05);
+    }
+    .to-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px dashed var(--border);
+      background: transparent;
+      font-family: "Georgia", serif;
+      font-size: 15px;
+      color: var(--ink);
+      padding: 6px 0 10px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .letter-textarea {
+      width: 100%;
+      min-height: 150px;
+      border: none;
+      background: transparent;
+      font-family: "Georgia", serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--ink);
+      resize: none;
+      outline: none;
+    }
+    .char-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11px;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 6px;
+    }
+
+    /* Opsi Segel & Kapsul Waktu */
+    .options-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12px;
+    }
+    .opt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+    select, input[type="datetime-local"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .btn-seal {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--wax);
+      color: #fff;
+      font-family: "Georgia", serif;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(158, 42, 43, 0.25);
+    }
+
+    /* Daftar Amplop */
+    .envelope {
+      background: var(--paper-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .envelope:active { transform: scale(0.99); }
+    .envelope.locked {
+      background: #F1ECE1;
+      border-style: dashed;
+    }
+    .env-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .env-to { font-weight: bold; font-size: 15px; }
+    .wax-dot {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 10px;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .wax-dot.sealed { background: var(--wax); color: #fff; }
+    .wax-dot.open { background: var(--border); color: var(--ink-muted); }
+    .wax-dot.faded { background: transparent; border: 1px solid var(--border); color: var(--ink-muted); }
+    .env-preview {
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      font-style: italic;
+    }
+    .env-date {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 10px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+
+    /* Modal Baca Surat */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 38, 35, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal.show { display: flex; }
+    .modal-paper {
+      background: var(--paper-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+    }
+    .modal-body {
+      font-size: 16px;
+      line-height: 1.75;
+      margin: 14px 0 18px;
+      white-space: pre-wrap;
+    }
+    .fana-notice {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11px;
+      color: var(--wax);
+      background: var(--wax-light);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-outline {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 class="brand-title">Surat Pendek</h1>
+    <div class="brand-sub">Pesan singkat &amp; kapsul waktu sunyi</div>
+  </div>
+  <div class="seal-counter" id="sealedCount">0 Segel</div>
+</header>
+
+<div class="container">
+  <div class="nav-pills">
+    <button class="pill active" id="tabTulis" onclick="switchTab('tulis')">Tulis Surat</button>
+    <button class="pill" id="tabKotak" onclick="switchTab('kotak')">Kotak Amplop</button>
+  </div>
+
+  <!-- HALAMAN TULIS SURAT -->
+  <div id="viewTulis">
+    <div class="letter-sheet">
+      <input type="text" id="recipientInput" class="to-input" placeholder="Untuk siapa surat ini? (mis. Diriku di masa depan)" maxlength="60" />
+      <textarea id="bodyInput" class="letter-textarea" placeholder="Tuliskan satu hal paling jujur hari ini..." maxlength="280" oninput="updateCounter()"></textarea>
+      <div class="char-row">
+        <span>Maksimal 280 karakter</span>
+        <span id="charCounter">0 / 280</span>
+      </div>
+
+      <div class="options-box">
+        <div class="opt-row">
+          <label for="lockPreset"><strong>Kunci Waktu:</strong></label>
+          <select id="lockPreset" onchange="toggleCustomTime()">
+            <option value="0">Buka langsung</option>
+            <option value="3600000">1 jam lagi</option>
+            <option value="midnight">Besok pukul 00:00</option>
+            <option value="604800000">7 hari lagi</option>
+            <option value="custom">Pilih tanggal &amp; jam...</option>
+          </select>
+        </div>
+        <div class="opt-row hidden" id="customTimeRow">
+          <label for="customDate">Waktu buka:</label>
+          <input type="datetime-local" id="customDate" />
+        </div>
+        <div class="opt-row" style="margin-bottom:0;">
+          <label for="ephemeralCheck"><strong>Sekali baca (Fana):</strong> memudar setelah ditutup</label>
+          <input type="checkbox" id="ephemeralCheck" />
+        </div>
+      </div>
+
+      <button class="btn-seal" onclick="sealLetter()">Lipat &amp; Segel Surat</button>
+    </div>
+  </div>
+
+  <!-- HALAMAN KOTAK AMPLOP -->
+  <div id="viewKotak" class="hidden">
+    <div id="envelopeList"></div>
+  </div>
+</div>
+
+<!-- MODAL BACA SURAT -->
+<div class="modal" id="readModal">
+  <div class="modal-paper">
+    <div style="font-size:12px; color:var(--ink-muted);" id="modalDate"></div>
+    <h3 style="margin:4px 0 0; font-size:18px;" id="modalTo"></h3>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="fana-notice hidden" id="fanaNotice">
+      Surat ini bersifat fana. Setelah jendela ini ditutup, isinya akan memudar menjadi arsip sunyi.
+    </div>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="shareLetter()">Bagikan ke WA</button>
+      <button class="btn-outline" style="background:var(--ink); color:#fff;" onclick="closeReadModal()">Lipat Kembali</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "surat_pendek_v1";
+  let letters = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  let activeLetterId = null;
+
+  // Contoh surat sambutan jika masih kosong
+  if (letters.length === 0) {
+    letters = [{
+      id: Date.now(),
+      to: "Untukmu yang baru membuka aplikasi ini",
+      body: "Tidak semua pesan harus dikirim terburu-buru. Beberapa kalimat justru lebih bermakna saat dilipat, disegel, dan dibaca kembali ketika waktunya tiba.",
+      createdAt: Date.now(),
+      unlockAt: Date.now(),
+      ephemeral: false,
+      faded: false
+    }];
+    saveLetters();
+  }
+
+  function saveLetters() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(letters));
+    updateSealedBadge();
+  }
+
+  function updateSealedBadge() {
+    const now = Date.now();
+    const lockedCount = letters.filter(l => l.unlockAt > now).length;
+    document.getElementById("sealedCount").textContent = lockedCount + " Segel";
+  }
+
+  function updateCounter() {
+    const len = document.getElementById("bodyInput").value.length;
+    document.getElementById("charCounter").textContent = len + " / 280";
+  }
+
+  function toggleCustomTime() {
+    const val = document.getElementById("lockPreset").value;
+    document.getElementById("customTimeRow").classList.toggle("hidden", val !== "custom");
+  }
+
+  function switchTab(tab) {
+    document.getElementById("tabTulis").classList.toggle("active", tab === "tulis");
+    document.getElementById("tabKotak").classList.toggle("active", tab === "kotak");
+    document.getElementById("viewTulis").classList.toggle("hidden", tab !== "tulis");
+    document.getElementById("viewKotak").classList.toggle("hidden", tab !== "kotak");
+    if (tab === "kotak") renderEnvelopes();
+  }
+
+  function sealLetter() {
+    const to = document.getElementById("recipientInput").value.trim() || "Tanpa Nama";
+    const body = document.getElementById("bodyInput").value.trim();
+    if (!body) {
+      alert("Tuliskan isi surat pendekmu terlebih dahulu.");
+      return;
+    }
+
+    const preset = document.getElementById("lockPreset").value;
+    const now = Date.now();
+    let unlockAt = now;
+
+    if (preset === "midnight") {
+      const d = new Date();
+      d.setHours(24, 0, 0, 0);
+      unlockAt = d.getTime();
+    } else if (preset === "custom") {
+      const customVal = document.getElementById("customDate").value;
+      if (!customVal) {
+        alert("Pilih tanggal dan jam pembukaan segel.");
+        return;
+      }
+      unlockAt = new Date(customVal).getTime();
+    } else {
+      unlockAt = now + Number(preset);
+    }
+
+    const ephemeral = document.getElementById("ephemeralCheck").checked;
+
+    letters.unshift({
+      id: now,
+      to,
+      body,
+      createdAt: now,
+      unlockAt,
+      ephemeral,
+      faded: false
+    });
+
+    saveLetters();
+    document.getElementById("recipientInput").value = "";
+    document.getElementById("bodyInput").value = "";
+    document.getElementById("ephemeralCheck").checked = false;
+    document.getElementById("lockPreset").value = "0";
+    toggleCustomTime();
+    updateCounter();
+    switchTab("kotak");
+  }
+
+  function formatTime(ts) {
+    return new Date(ts).toLocaleString("id-ID", {
+      day: "numeric", month: "short", year: "numeric",
+      hour: "2-digit", minute: "2-digit"
+    });
+  }
+
+  function renderEnvelopes() {
+    const list = document.getElementById("envelopeList");
+    const now = Date.now();
+    if (letters.length === 0) {
+      list.innerHTML = `<p style="text-align:center; color:var(--ink-muted); font-style:italic;">Belum ada surat di dalam kotak.</p>`;
+      return;
+    }
+
+    list.innerHTML = letters.map(l => {
+      const isLocked = l.unlockAt > now;
+      let badge = `<span class="wax-dot open">Terbuka</span>`;
+      let preview = l.body.slice(0, 75) + (l.body.length > 75 ? "..." : "");
+
+      if (isLocked) {
+        badge = `<span class="wax-dot sealed">Tersegel</span>`;
+        preview = `Amplop terkunci hingga ${formatTime(l.unlockAt)}`;
+      } else if (l.faded) {
+        badge = `<span class="wax-dot faded">Arsip Sunyi</span>`;
+        preview = `"${l.body.split(/[.!?\n]/)[0]}..." (isi telah memudar)`;
+      }
+
+      return `
+        <div class="envelope ${isLocked ? "locked" : ""}" onclick="openEnvelope(${l.id})">
+          <div class="env-top">
+            <span class="env-to">${l.to}</span>
+            ${badge}
+          </div>
+          <div class="env-preview">${preview}</div>
+          <div class="env-date">Ditulis ${formatTime(l.createdAt)}${l.ephemeral ? " • Sekali baca" : ""}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openEnvelope(id) {
+    const l = letters.find(x => x.id === id);
+    if (!l) return;
+    const now = Date.now();
+    if (l.unlockAt > now) {
+      alert("Segel belum bisa dibuka.\nTunggu hingga " + formatTime(l.unlockAt));
+      return;
+    }
+    if (l.faded) {
+      alert("Surat fana ini sudah selesai dibaca dan isinya telah memudar.");
+      return;
+    }
+
+    activeLetterId = id;
+    document.getElementById("modalDate").textContent = "Ditulis pada " + formatTime(l.createdAt);
+    document.getElementById("modalTo").textContent = "Untuk: " + l.to;
+    document.getElementById("modalBody").textContent = l.body;
+    document.getElementById("fanaNotice").classList.toggle("hidden", !l.ephemeral);
+    document.getElementById("readModal").classList.add("show");
+  }
+
+  function closeReadModal() {
+    if (activeLetterId !== null) {
+      const idx = letters.findIndex(x => x.id === activeLetterId);
+      if (idx !== -1 && letters[idx].ephemeral) {
+        letters[idx].faded = true;
+        saveLetters();
+      }
+    }
+    activeLetterId = null;
+    document.getElementById("readModal").classList.remove("show");
+    renderEnvelopes();
+  }
+
+  function shareLetter() {
+    const l = letters.find(x => x.id === activeLetterId);
+    if (!l) return;
+    const text = `*Surat Pendek*\nUntuk: ${l.to}\n\n"${l.body}"\n\n— Dikirim lewat Surat Pendek`;
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  }
+
+  updateSealedBadge();
+</script>
+</body>
+</html>
