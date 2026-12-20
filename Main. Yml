@@ -1,33 +1,44 @@
-name: Build APK
+
+name: Build Android APK
 
 on:
   push:
-    branches:
-      - main
-  workflow_dispatch:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch: # Memungkinkan menjalankan build secara manual dari tab Actions
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Kode
+      # 1. Mengambil kode dari repositori
+      - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Menyiapkan Java (JDK 17 adalah standar umum AGP modern; ganti ke 11 jika proyek lama)
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
+      # 3. Menyiapkan Android SDK & cache Gradle agar build berikutnya lebih cepat
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # 4. Memberikan izin eksekusi pada file gradlew (mencegah error "Permission denied")
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build APK with Gradle
+      # 5. Mem-build APK Debug
+      - name: Build Debug APK
         run: ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      # 6. Mengunggah hasil APK agar bisa diunduh langsung dari tab GitHub Actions
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
