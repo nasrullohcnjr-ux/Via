@@ -25,7 +25,6 @@ public class MainActivity extends AppCompatActivity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        // Perlindungan keamanan WebView modern
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
 
