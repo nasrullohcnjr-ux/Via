@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Hnpos v3.1</title>
+<title>Hnpos</title>
 <style>
   :root {
     --primary: #0f3d2e;
@@ -17,23 +17,37 @@
     --danger: #ef4444;
     --radius: 14px;
   }
-  * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 135px; }
 
-  /* Top Glass Header */
+  /* Layar Pendaftaran Akun Awal */
+  .auth-screen {
+    position: fixed; inset: 0; background: var(--bg); z-index: 80;
+    overflow-y: auto; padding: 18px 16px 32px;
+  }
+  .auth-header { text-align: center; margin-bottom: 14px; }
+  .auth-logo {
+    width: 52px; height: 52px; border-radius: 15px; background: var(--primary);
+    color: var(--accent); font-weight: 900; font-size: 20px;
+    display: inline-flex; align-items: center; justify-content: center; margin-bottom: 8px;
+  }
+
   header {
     background: linear-gradient(135deg, var(--primary), var(--primary-light));
     color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
-    position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 10px rgba(15,61,46,0.18);
+    position: sticky; top: 0; z-index: 30;
   }
   .brand { display: flex; align-items: center; gap: 9px; }
   .logo-box {
     width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #fff;
     font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center;
   }
-  .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.3px; }
-  .brand span { font-size: 10px; opacity: 0.85; display: block; }
-  .status-pill { background: rgba(255,255,255,0.16); padding: 5px 9px; border-radius: 20px; font-size: 10px; font-weight: 700; cursor: pointer; }
+  .brand h1 { margin: 0; font-size: 16px; }
+  .brand span { font-size: 10px; opacity: 0.88; display: block; }
+  .plan-pill {
+    background: var(--accent); color: #fff; padding: 5px 10px; border-radius: 20px;
+    font-size: 10px; font-weight: 800; cursor: pointer;
+  }
 
   .container { padding: 12px; }
   .row-flex { display: flex; gap: 8px; align-items: center; }
@@ -41,50 +55,42 @@
     width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 11px;
     font-size: 13px; background: #fff; outline: none;
   }
-  input:focus { border-color: var(--primary); }
-
-  /* Bento Cards */
-  .bento-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
-  .bento-card {
+  .card {
     background: var(--card); border-radius: var(--radius); padding: 12px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid var(--border);
+    border: 1px solid var(--border); margin-bottom: 10px;
   }
+  .bento-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 10px; }
+  .bento-card { background: #fff; border-radius: var(--radius); padding: 11px; border: 1px solid var(--border); }
   .bento-card small { font-size: 11px; color: var(--muted); font-weight: 600; }
-  .bento-card b { display: block; font-size: 16px; color: var(--primary); margin-top: 3px; }
+  .bento-card b { display: block; font-size: 15px; color: var(--primary); margin-top: 3px; }
 
-  /* Category Chips */
-  .chips { display: flex; gap: 7px; overflow-x: auto; margin: 10px 0; padding-bottom: 2px; scrollbar-width: none; }
+  .chips { display: flex; gap: 7px; overflow-x: auto; margin: 10px 0; scrollbar-width: none; }
   .chip {
     padding: 7px 13px; border-radius: 20px; background: #fff; border: 1px solid var(--border);
     font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; cursor: pointer;
   }
   .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-  /* Product Grid */
   .prod-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
   .prod-card {
-    background: var(--card); border-radius: var(--radius); padding: 11px; border: 1px solid var(--border);
-    display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.1s;
+    background: #fff; border-radius: var(--radius); padding: 11px; border: 1px solid var(--border);
+    display: flex; flex-direction: column; justify-content: space-between;
   }
-  .prod-card:active { transform: scale(0.97); }
   .prod-tag { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
-  .prod-title { font-size: 13px; font-weight: 700; margin: 4px 0; line-height: 1.25; }
+  .prod-title { font-size: 13px; font-weight: 700; margin: 4px 0; }
   .prod-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
   .prod-price { font-size: 13px; font-weight: 800; color: var(--primary); }
   .prod-stock { font-size: 10px; background: #f1f5f9; padding: 2px 6px; border-radius: 6px; font-weight: 700; color: var(--muted); }
 
-  /* Floating Cart Pill */
   .floating-cart {
     position: fixed; bottom: 68px; left: 12px; right: 12px; background: var(--primary); color: #fff;
     padding: 11px 15px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center;
-    box-shadow: 0 8px 20px rgba(15,61,46,0.28); z-index: 28;
+    box-shadow: 0 8px 20px rgba(15,61,46,0.25); z-index: 28;
   }
 
-  /* Bottom Navigation Bar */
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; height: 58px; background: #fff;
-    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
-    z-index: 35; padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 35;
   }
   .nav-item {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -93,91 +99,133 @@
   .nav-item.active { color: var(--primary); }
   .nav-icon { font-size: 17px; }
 
-  /* Menu Grid Lainnya */
-  .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-  .menu-tile {
-    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 14px 8px; text-align: center; font-size: 11px; font-weight: 700; cursor: pointer;
+  .plan-box {
+    border: 2px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 8px;
+    background: #fff; cursor: pointer;
   }
-  .menu-tile div { font-size: 20px; margin-bottom: 5px; }
+  .plan-box.active { border-color: var(--primary); background: #ecfdf5; }
 
   .btn-main { width: 100%; background: var(--primary); color: #fff; border: none; padding: 11px; border-radius: 11px; font-weight: 700; font-size: 13px; margin-top: 8px; }
   .btn-wa { width: 100%; background: #16a34a; color: #fff; border: none; padding: 10px; border-radius: 11px; font-weight: 700; font-size: 13px; margin-top: 6px; }
   .btn-sec { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); padding: 8px 11px; border-radius: 10px; font-weight: 700; font-size: 11px; white-space: nowrap; }
 
-  .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 50; align-items: flex-end; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.58); z-index: 90; align-items: flex-end; }
   .modal.open { display: flex; }
   .sheet { background: #fff; width: 100%; border-radius: 20px 20px 0 0; padding: 16px; max-height: 88vh; overflow-y: auto; }
   .line { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .legal-scroll { font-size: 12px; line-height: 1.55; color: #334155; }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
+<!-- 1. LAYAR PEMBUATAN AKUN & PERSETUJUAN LEGAL -->
+<div id="authScreen" class="auth-screen hidden">
+  <div class="auth-header">
+    <div class="auth-logo">HN</div>
+    <h2 style="margin:0;color:var(--primary);">Buat Akun Hnpos</h2>
+    <p style="font-size:12px;color:var(--muted);margin:4px 0 0;">Aplikasi Point of Sale (POS) Mandiri &bull; Offline-First</p>
+  </div>
+
+  <div class="card">
+    <div style="display:grid;gap:8px;">
+      <div>
+        <small style="font-weight:700;">Nama Pemilik / Pengelola *</small>
+        <input type="text" id="regOwner" placeholder="Masukkan nama lengkap Anda">
+      </div>
+      <div>
+        <small style="font-weight:700;">Nama Usaha Anda *</small>
+        <input type="text" id="regStore" placeholder="Masukkan nama toko / usaha Anda">
+      </div>
+      <div>
+        <small style="font-weight:700;">Email atau Nomor WhatsApp *</small>
+        <input type="text" id="regContact" placeholder="contoh@email.com / 08xxxxxxxxxx">
+      </div>
+      <div>
+        <small style="font-weight:700;">Buat PIN Keamanan Owner (4-6 Digit) *</small>
+        <input type="password" id="regPin" maxlength="6" placeholder="Contoh: 1234">
+      </div>
+    </div>
+
+    <div style="margin-top:12px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid var(--border);font-size:11px;">
+      <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;">
+        <input type="checkbox" id="agreeCheck" style="width:auto;margin-top:2px;">
+        <span>
+          Saya telah membaca dan menyetujui
+          <a href="javascript:void(0)" onclick="openModal('termsModal')" style="color:var(--primary);font-weight:700;">Syarat & Ketentuan</a>
+          serta
+          <a href="javascript:void(0)" onclick="openModal('privacyModal')" style="color:var(--primary);font-weight:700;">Kebijakan Privasi</a>
+          aplikasi Hnpos.
+        </span>
+      </label>
+    </div>
+
+    <button class="btn-main" onclick="registerAccount()">Daftar & Mulai Gunakan Hnpos</button>
+  </div>
+</div>
+
+<!-- HEADER UTAMA -->
 <header>
   <div class="brand">
     <div class="logo-box">HN</div>
     <div>
-      <h1>Hnpos <span style="display:inline;font-size:10px;background:rgba(255,255,255,0.2);padding:1px 6px;border-radius:6px;">v3.1</span></h1>
-      <span id="storeSubtitle">Bakpao Chik Yen &bull; RDP Frozen</span>
+      <h1>Hnpos <span style="display:inline;font-size:10px;background:rgba(255,255,255,0.2);padding:1px 6px;border-radius:6px;">v3.2</span></h1>
+      <span id="hdrStoreName">Usaha Saya</span>
     </div>
   </div>
-  <div class="status-pill" onclick="openModal('userModal')" id="roleBadge">Owner &bull; PIN</div>
+  <div class="plan-pill" id="hdrPlanBadge" onclick="switchNav('akun', document.querySelectorAll('.nav-item')[3])">GRATIS</div>
 </header>
 
-<!-- 1. VIEW KASIR -->
+<!-- VIEW 1: KASIR -->
 <div id="view-kasir" class="container">
+  <div id="quotaNotice" class="card hidden" style="background:#fffbeb;border-color:#f59e0b;font-size:11px;"></div>
   <div class="row-flex">
     <input type="text" id="searchBox" placeholder="Cari produk atau scan barcode..." oninput="renderCatalog()">
-    <button class="btn-sec" onclick="openModal('freeModal')">+ Ecer</button>
+    <button class="btn-sec" onclick="openModal('freeModal')">+ Manual</button>
   </div>
   <div class="chips" id="catChips"></div>
   <div class="prod-grid" id="catalogGrid"></div>
 </div>
 
-<!-- 2. VIEW STOK & PRODUK -->
+<!-- VIEW 2: STOK & PRODUK -->
 <div id="view-stok" class="container hidden">
   <div class="bento-grid">
-    <div class="bento-card"><small>Total Katalog</small><b id="statSku">0 SKU</b></div>
+    <div class="bento-card"><small>Total Item</small><b id="statSku">0 SKU</b></div>
     <div class="bento-card"><small>Stok Menipis (&lt;5)</small><b id="statLow" style="color:var(--danger);">0 Item</b></div>
   </div>
-  <div class="bento-card" style="margin-bottom:10px;">
+  <div class="card">
     <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">
-      <b style="font-size:13px;">+ Tambah Produk Baru</b>
+      <b style="font-size:13px;">+ Tambah Item Baru</b>
       <label class="btn-sec" style="cursor:pointer;">📥 Import CSV<input type="file" accept=".csv" style="display:none;" onchange="importCSV(event)"></label>
     </div>
     <div style="display:grid;gap:6px;">
-      <input type="text" id="pName" placeholder="Nama Produk (cth: Bakpao Coklat)">
+      <input type="text" id="pName" placeholder="Nama Produk / Layanan">
       <div class="row-flex">
-        <select id="pCat">
-          <option value="Bakpao Chik Yen">Bakpao Chik Yen</option>
-          <option value="RDP Frozen Food">RDP Frozen Food</option>
-          <option value="Warung & Umum">Warung & Umum</option>
-        </select>
-        <input type="text" id="pCode" placeholder="Barcode">
+        <input type="text" id="pCat" placeholder="Kategori (cth: Umum)">
+        <input type="text" id="pCode" placeholder="Kode / Barcode">
       </div>
       <div class="row-flex">
         <input type="number" id="pCost" placeholder="Harga Modal">
         <input type="number" id="pPrice" placeholder="Harga Jual">
         <input type="number" id="pStock" placeholder="Stok">
       </div>
-      <button class="btn-main" onclick="addProduct()">Simpan Produk</button>
+      <button class="btn-main" onclick="addProduct()">Simpan Item</button>
     </div>
   </div>
   <div id="stockList"></div>
 </div>
 
-<!-- 3. VIEW KEUANGAN & BUKU BON -->
+<!-- VIEW 3: KEUANGAN & BUKU BON -->
 <div id="view-keuangan" class="container hidden">
   <div class="bento-grid">
-    <div class="bento-card"><small>Omzet Hari Ini</small><b id="finOmzet">Rp 0</b></div>
+    <div class="bento-card"><small>Omzet Bulan Ini</small><b id="finOmzet">Rp 0</b></div>
     <div class="bento-card"><small>Laba Bersih</small><b id="finProfit" style="color:#16a34a;">Rp 0</b></div>
-    <div class="bento-card"><small>Piutang (Buku Bon)</small><b id="finBon" style="color:var(--accent);">Rp 0</b></div>
+    <div class="bento-card"><small>Catatan Hutang (Bon)</small><b id="finBon" style="color:var(--accent);">Rp 0</b></div>
     <div class="bento-card"><small>Biaya Operasional</small><b id="finExp" style="color:var(--danger);">Rp 0</b></div>
   </div>
 
-  <div class="bento-card" style="margin-bottom:10px;">
-    <b style="font-size:13px;">+ Catat Biaya Operasional (Gas, Plastik, Listrik)</b>
+  <div class="card">
+    <b style="font-size:13px;">+ Catat Biaya Operasional</b>
     <div class="row-flex" style="margin-top:6px;">
       <input type="text" id="expNote" placeholder="Keterangan biaya">
       <input type="number" id="expVal" placeholder="Nominal (Rp)" style="width:120px;">
@@ -185,32 +233,61 @@
     </div>
   </div>
 
-  <div class="bento-card">
+  <div class="card">
     <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">
-      <b style="font-size:13px;">📒 Daftar Buku Bon & Transaksi</b>
-      <button class="btn-sec" onclick="sendDailyWA()">Rekap WA</button>
+      <b style="font-size:13px;">📒 Buku Bon & Riwayat Transaksi</b>
+      <button class="btn-sec" onclick="exportCSV()">Ekspor CSV</button>
     </div>
     <div id="bonAndTrxList"></div>
   </div>
 </div>
 
-<!-- 4. VIEW MENU LAINNYA (MODULAR) -->
-<div id="view-lainnya" class="container hidden">
-  <div class="menu-grid">
-    <div class="menu-tile" onclick="openModal('portalModal')"><div>🌐</div>Portal Web</div>
-    <div class="menu-tile" onclick="backupData()"><div>💾</div>Backup Data</div>
-    <div class="menu-tile" onclick="exportCSV()"><div>📊</div>Ekspor Excel</div>
-    <div class="menu-tile" onclick="window.print()"><div>🖨️</div>Test Printer</div>
-    <div class="menu-tile" onclick="openModal('izinModal')"><div>🛡️</div>Izin & Legal</div>
-    <div class="menu-tile" onclick="window.location.href='https://wa.me/6283834103078'"><div>💬</div>Bantuan WA</div>
+<!-- VIEW 4: AKUN, LANGGANAN & LEGAL -->
+<div id="view-akun" class="container hidden">
+  <!-- Profil Akun -->
+  <div class="card">
+    <div class="row-flex" style="justify-content:space-between;">
+      <div>
+        <b style="font-size:14px;" id="profOwner">Pemilik</b>
+        <div style="font-size:12px;color:var(--muted);" id="profStore">Nama Usaha</div>
+        <div style="font-size:11px;color:var(--muted);" id="profContact">-</div>
+      </div>
+      <button class="btn-sec" onclick="editAccountModal()">Ubah Profil</button>
+    </div>
   </div>
 
-  <div class="bento-card" style="margin-top:12px;font-size:11px;line-height:1.5;">
-    <b>Status Kepatuhan & Izin Aplikasi (Android 14/15):</b><br>
-    &bull; <b>INTERNET:</b> Aktif untuk struk WhatsApp & Portal Google Sites.<br>
-    &bull; <b>CAMERA:</b> Opsional untuk pemindaian barcode.<br>
-    &bull; <b>BLUETOOTH (neverForLocation):</b> Khusus printer struk 58mm tanpa pelacakan GPS.<br>
-    &bull; <b>Penyimpanan Lokal:</b> Enkripsi transport HTTPS & perlindungan R8 aktif.
+  <!-- Paket Langganan -->
+  <div class="card">
+    <b style="font-size:13px;">💎 Paket Langganan Hnpos</b>
+    <p style="font-size:11px;color:var(--muted);margin:3px 0 8px;">Pilih paket sesuai skala operasional usaha Anda:</p>
+
+    <div class="plan-box" id="box-GRATIS" onclick="selectPlan('GRATIS')">
+      <div class="row-flex" style="justify-content:space-between;"><b>GRATIS</b><b>Rp 0 / selamanya</b></div>
+      <small style="color:var(--muted);">1 Perangkat, Maks. 100 transaksi/bulan, Kasir & Stok Dasar</small>
+    </div>
+
+    <div class="plan-box" id="box-PRO" onclick="selectPlan('PRO')">
+      <div class="row-flex" style="justify-content:space-between;"><b>PRO</b><b style="color:var(--accent);">Rp 99.000 / bulan</b></div>
+      <small style="color:var(--muted);">Transaksi Unlimited, Laporan Laba Rugi Lengkap, Backup & Ekspor Excel</small>
+    </div>
+
+    <div class="plan-box" id="box-BISNIS" onclick="selectPlan('BISNIS')">
+      <div class="row-flex" style="justify-content:space-between;"><b>BISNIS</b><b style="color:var(--primary);">Rp 299.000 / bulan</b></div>
+      <small style="color:var(--muted);">Multi-Cabang, Multi-Kasir, Prioritas Dukungan Teknis</small>
+    </div>
+
+    <button class="btn-wa" onclick="requestPlanUpgradeWA()">Aktivasi / Konfirmasi Paket via WhatsApp</button>
+  </div>
+
+  <!-- Dokumen Legal & Utilitas -->
+  <div class="card">
+    <b style="font-size:13px;">📜 Dokumen Hukum & Data</b>
+    <div style="display:grid;gap:6px;margin-top:8px;">
+      <button class="btn-sec" style="text-align:left;" onclick="openModal('termsModal')">📄 Baca Syarat & Ketentuan Layanan Hnpos</button>
+      <button class="btn-sec" style="text-align:left;" onclick="openModal('privacyModal')">🔒 Baca Kebijakan Privasi (UU PDP)</button>
+      <button class="btn-sec" style="text-align:left;" onclick="backupData()">💾 Unduh Cadangan Data (Backup JSON)</button>
+      <button class="btn-sec" style="text-align:left;color:var(--danger);" onclick="logoutAccount()">🚪 Keluar / Reset Akun Perangkat</button>
+    </div>
   </div>
 </div>
 
@@ -228,7 +305,7 @@
   <div class="nav-item active" onclick="switchNav('kasir', this)"><span class="nav-icon">🛒</span>Kasir</div>
   <div class="nav-item" onclick="switchNav('stok', this)"><span class="nav-icon">📦</span>Stok</div>
   <div class="nav-item" onclick="switchNav('keuangan', this)"><span class="nav-icon">💰</span>Keuangan</div>
-  <div class="nav-item" onclick="switchNav('lainnya', this)"><span class="nav-icon">⚙️</span>Lainnya</div>
+  <div class="nav-item" onclick="switchNav('akun', this)"><span class="nav-icon">👤</span>Akun & Paket</div>
 </nav>
 
 <!-- MODAL CHECKOUT -->
@@ -252,77 +329,163 @@
   </div>
 </div>
 
-<!-- MODAL JUAL ECERAN -->
+<!-- MODAL ITEM MANUAL -->
 <div class="modal" id="freeModal">
   <div class="sheet">
-    <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;"><b>Input Eceran / Harga Bebas</b><button class="btn-sec" onclick="closeModal('freeModal')">Tutup</button></div>
-    <input type="text" id="freeTitle" placeholder="Nama Barang (cth: Plastik / Eceran)">
+    <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;"><b>Input Item Manual</b><button class="btn-sec" onclick="closeModal('freeModal')">Tutup</button></div>
+    <input type="text" id="freeTitle" placeholder="Nama Item / Layanan">
     <input type="number" id="freeAmt" placeholder="Harga (Rp)" style="margin-top:6px;">
     <button class="btn-main" onclick="addFree()">+ Masuk Keranjang</button>
   </div>
 </div>
 
-<!-- MODAL PORTAL WEB -->
-<div class="modal" id="portalModal">
+<!-- MODAL SYARAT & KETENTUAN -->
+<div class="modal" id="termsModal">
   <div class="sheet">
-    <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;"><b>Portal Google Sites</b><button class="btn-sec" onclick="closeModal('portalModal')">Tutup</button></div>
-    <input type="url" id="siteUrl" placeholder="https://sites.google.com/view/...">
-    <button class="btn-main" onclick="loadPortal()">Muat Halaman</button>
-    <iframe id="portalFrame" style="width:100%;height:50vh;border:1px solid var(--border);border-radius:10px;margin-top:8px;"></iframe>
+    <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;">
+      <b>Syarat & Ketentuan Layanan Hnpos</b>
+      <button class="btn-sec" onclick="closeModal('termsModal')">Tutup</button>
+    </div>
+    <div class="legal-scroll">
+      <p><b>1. Ketentuan Umum</b><br>Hnpos adalah perangkat lunak Point of Sale (POS) independen yang digunakan untuk pencatatan transaksi penjualan, pengelolaan stok, dan pembukuan usaha secara mandiri oleh pengguna.</p>
+      <p><b>2. Akun & Keamanan PIN</b><br>Pengguna bertanggung jawab penuh atas kerahasiaan PIN keamanan akun serta kebenaran data produk, harga, dan transaksi yang diinput ke dalam aplikasi.</p>
+      <p><b>3. Paket Langganan</b><br>• <b>GRATIS:</b> Dapat digunakan tanpa biaya dengan batas 100 transaksi per bulan.<br>• <b>PRO & BISNIS:</b> Membuka batas transaksi tanpa kuota, laporan laba rugi penuh, serta fitur lanjutan sesuai paket yang diaktifkan.</p>
+      <p><b>4. Pencadangan Data (Backup)</b><br>Karena Hnpos beroperasi dengan sistem penyimpanan lokal (Offline-First), pengguna wajib melakukan ekspor cadangan data (<i>Backup JSON/CSV</i>) secara berkala sebelum menghapus aplikasi atau mengganti perangkat.</p>
+      <p><b>5. Batasan Tanggung Jawab</b><br>Pengembang Hnpos tidak bertanggung jawab atas kehilangan data akibat kerusakan perangkat tanpa cadangan, maupun sengketa transaksi antara pengguna aplikasi dan pembelinya.</p>
+    </div>
   </div>
 </div>
 
-<!-- MODAL IZIN & LEGAL -->
-<div class="modal" id="izinModal">
+<!-- MODAL KEBIJAKAN PRIVASI -->
+<div class="modal" id="privacyModal">
   <div class="sheet">
-    <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;"><b>Legalitas & Kebijakan Privasi</b><button class="btn-sec" onclick="closeModal('izinModal')">Tutup</button></div>
-    <p style="font-size:12px;line-height:1.5;color:var(--muted);">
-      <b>Hnpos v3.1 (com.hhn0102.hnpos)</b> dikembangkan oleh <b>Nasrulloh (@hhn0102)</b>.<br>
-      Seluruh data transaksi, stok, dan buku bon disimpan secara lokal di perangkat sesuai prinsip perlindungan data pribadi (UU PDP No. 27 Tahun 2022). Izin kamera dan Bluetooth hanya aktif saat pemindaian barcode atau pencetakan struk.
-    </p>
-  </div>
-</div>
-
-<!-- MODAL USER PIN -->
-<div class="modal" id="userModal">
-  <div class="sheet">
-    <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;"><b>Ganti Peran (PIN: Kasir 1111, Owner 9999)</b><button class="btn-sec" onclick="closeModal('userModal')">Tutup</button></div>
-    <select id="rolePick"><option value="Owner">Owner</option><option value="Kasir">Kasir</option></select>
-    <input type="password" id="pinPick" placeholder="Masukkan PIN" style="margin-top:6px;">
-    <button class="btn-main" onclick="switchRole()">Konfirmasi</button>
+    <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;">
+      <b>Kebijakan Privasi Hnpos</b>
+      <button class="btn-sec" onclick="closeModal('privacyModal')">Tutup</button>
+    </div>
+    <div class="legal-scroll">
+      <p>Kebijakan Privasi ini disusun selaras dengan <b>Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</b> di Indonesia.</p>
+      <p><b>1. Data yang Dikumpulkan</b><br>Aplikasi mencatat data yang Anda masukkan secara sukarela, meliputi nama pemilik akun, nama usaha, kontak (email/WhatsApp), daftar produk, catatan transaksi, serta catatan buku bon pelanggan.</p>
+      <p><b>2. Penyimpanan & Pemrosesan Data</b><br>Seluruh data operasional disimpan secara lokal di memori internal perangkat Anda. Hnpos tidak menjual, menyewakan, atau membagikan database transaksi usaha Anda kepada pihak ketiga mana pun.</p>
+      <p><b>3. Penggunaan Izin Perangkat</b><br>• <b>Kamera:</b> Hanya digunakan saat Anda mengaktifkan pemindai kode batang (<i>barcode</i>).<br>• <b>Bluetooth:</b> Hanya digunakan untuk menghubungkan perangkat ke printer struk thermal tanpa pelacakan lokasi.<br>• <b>Internet:</b> Hanya digunakan saat Anda membagikan struk atau menghubungi layanan dukungan melalui WhatsApp.</p>
+      <p><b>4. Hak Pengguna</b><br>Anda memiliki kendali penuh untuk mengubah profil, mengekspor seluruh data Anda dalam format JSON/CSV, atau menghapus seluruh data dari perangkat kapan saja melalui menu Akun.</p>
+      <p><b>5. Kontak Resmi Pengembang</b><br>Untuk pertanyaan privasi atau bantuan teknis Hnpos, hubungi WhatsApp resmi: <b>0838-3410-3078</b>.</p>
+    </div>
   </div>
 </div>
 
 <script>
-const initItems = [
-  { id: 1, code: "89901", name: "Bakpao Coklat", cat: "Bakpao Chik Yen", cost: 3200, price: 5000, stock: 35 },
-  { id: 2, code: "89902", name: "Bakpao Kacang Hijau", cat: "Bakpao Chik Yen", cost: 3200, price: 5000, stock: 30 },
-  { id: 3, code: "89903", name: "Bakpao Ayam Spesial", cat: "Bakpao Chik Yen", cost: 4000, price: 6000, stock: 25 },
-  { id: 4, code: "89911", name: "Sosis Ayam RDP 500g", cat: "RDP Frozen Food", cost: 18000, price: 22000, stock: 20 },
-  { id: 5, code: "89912", name: "Nugget Ayam 500g", cat: "RDP Frozen Food", cost: 20500, price: 25000, stock: 18 },
-  { id: 6, code: "89913", name: "Dimsum Ayam Isi 10", cat: "RDP Frozen Food", cost: 14000, price: 18000, stock: 22 }
+const defaultCatalog = [
+  { id: 1, code: "1001", name: "Produk Contoh A", cat: "Kategori 1", cost: 7000, price: 10000, stock: 25 },
+  { id: 2, code: "1002", name: "Produk Contoh B", cat: "Kategori 1", cost: 12000, price: 15000, stock: 20 },
+  { id: 3, code: "1003", name: "Produk Contoh C", cat: "Kategori 2", cost: 18000, price: 22000, stock: 15 },
+  { id: 4, code: "1004", name: "Layanan Umum", cat: "Jasa", cost: 5000, price: 20000, stock: 99 }
 ];
 
-let items = JSON.parse(localStorage.getItem('hn31_items')) || initItems;
-let sales = JSON.parse(localStorage.getItem('hn31_sales')) || [];
-let bons = JSON.parse(localStorage.getItem('hn31_bons')) || [];
-let exps = JSON.parse(localStorage.getItem('hn31_exps')) || [];
-let role = localStorage.getItem('hn31_role') || "Owner";
+let account = JSON.parse(localStorage.getItem('hnpos_v32_account')) || null;
+let items = JSON.parse(localStorage.getItem('hnpos_v32_items')) || defaultCatalog;
+let sales = JSON.parse(localStorage.getItem('hnpos_v32_sales')) || [];
+let bons = JSON.parse(localStorage.getItem('hnpos_v32_bons')) || [];
+let exps = JSON.parse(localStorage.getItem('hnpos_v32_exps')) || [];
 let cart = [];
 let activeCat = "Semua";
 const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
 
 function save() {
-  localStorage.setItem('hn31_items', JSON.stringify(items));
-  localStorage.setItem('hn31_sales', JSON.stringify(sales));
-  localStorage.setItem('hn31_bons', JSON.stringify(bons));
-  localStorage.setItem('hn31_exps', JSON.stringify(exps));
-  localStorage.setItem('hn31_role', role);
+  localStorage.setItem('hnpos_v32_account', JSON.stringify(account));
+  localStorage.setItem('hnpos_v32_items', JSON.stringify(items));
+  localStorage.setItem('hnpos_v32_sales', JSON.stringify(sales));
+  localStorage.setItem('hnpos_v32_bons', JSON.stringify(bons));
+  localStorage.setItem('hnpos_v32_exps', JSON.stringify(exps));
 }
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
+/* --- PEMBUATAN AKUN --- */
+function checkAuth() {
+  if (!account) {
+    document.getElementById('authScreen').classList.remove('hidden');
+  } else {
+    document.getElementById('authScreen').classList.add('hidden');
+    applyAccountUI();
+  }
+}
+
+function registerAccount() {
+  const owner = document.getElementById('regOwner').value.trim();
+  const store = document.getElementById('regStore').value.trim();
+  const contact = document.getElementById('regContact').value.trim();
+  const pin = document.getElementById('regPin').value.trim();
+  const agreed = document.getElementById('agreeCheck').checked;
+
+  if (!owner || !store || !contact || pin.length < 4) {
+    return alert("Lengkapi Nama Pemilik, Nama Usaha, Kontak, dan PIN minimal 4 digit.");
+  }
+  if (!agreed) {
+    return alert("Silakan centang persetujuan Syarat & Ketentuan serta Kebijakan Privasi terlebih dahulu.");
+  }
+
+  account = {
+    owner, store, contact, pin,
+    plan: account ? account.plan : "GRATIS",
+    createdAt: new Date().toLocaleDateString("id-ID")
+  };
+  save();
+  checkAuth();
+}
+
+function editAccountModal() {
+  document.getElementById('regOwner').value = account.owner;
+  document.getElementById('regStore').value = account.store;
+  document.getElementById('regContact').value = account.contact;
+  document.getElementById('regPin').value = account.pin;
+  document.getElementById('agreeCheck').checked = true;
+  document.getElementById('authScreen').classList.remove('hidden');
+}
+
+function logoutAccount() {
+  const pin = prompt("Masukkan PIN Owner untuk keluar / reset akun:");
+  if (pin !== account.pin) return alert("PIN salah!");
+  localStorage.removeItem('hnpos_v32_account');
+  account = null;
+  checkAuth();
+}
+
+function applyAccountUI() {
+  document.getElementById('hdrStoreName').textContent = account.store;
+  document.getElementById('hdrPlanBadge').textContent = account.plan;
+  document.getElementById('profOwner').textContent = account.owner;
+  document.getElementById('profStore').textContent = account.store;
+  document.getElementById('profContact').textContent = account.contact + " • Terdaftar " + account.createdAt;
+
+  ['GRATIS', 'PRO', 'BISNIS'].forEach(p => {
+    document.getElementById('box-' + p).classList.toggle('active', account.plan === p);
+  });
+
+  const qn = document.getElementById('quotaNotice');
+  if (account.plan === "GRATIS") {
+    qn.classList.remove('hidden');
+    qn.innerHTML = `Paket <b>GRATIS</b>: Kuota terpakai <b>${sales.length} / 100</b> transaksi bulan ini.`;
+  } else {
+    qn.classList.add('hidden');
+  }
+}
+
+/* --- LANGGANAN --- */
+function selectPlan(planName) {
+  account.plan = planName;
+  save();
+  applyAccountUI();
+  renderFinance();
+}
+
+function requestPlanUpgradeWA() {
+  const msg = `Halo Admin Hnpos,\nSaya ingin konfirmasi/aktivasi langganan Hnpos:\n• Nama: ${account.owner}\n• Usaha: ${account.store}\n• Kontak: ${account.contact}\n• Paket Dipilih: *${account.plan}*`;
+  window.location.href = "https://wa.me/6283834103078?text=" + encodeURIComponent(msg);
+}
+
+/* --- KASIR & KATALOG --- */
 function renderCats() {
   const cats = ["Semua", ...new Set(items.map(i => i.cat))];
   document.getElementById('catChips').innerHTML = cats.map(c =>
@@ -374,12 +537,12 @@ function updateCart() {
 }
 
 function openCheckout() {
-  if (!cart.length) return alert("Keranjang kosong!");
-  document.getElementById('checkoutItems').innerHTML = cart.map((c, i) => `
-    <div class="line">
-      <span><b>${c.name}</b> (${c.qty}x)</span>
-      <b>${rp(c.price * c.qty)}</b>
-    </div>
+  if (!cart.length) return alert("Keranjang masih kosong!");
+  if (account.plan === "GRATIS" && sales.length >= 100) {
+    return alert("Batas 100 transaksi/bulan paket GRATIS tercapai. Silakan upgrade ke paket PRO di menu Akun & Paket.");
+  }
+  document.getElementById('checkoutItems').innerHTML = cart.map(c => `
+    <div class="line"><span><b>${c.name}</b> (${c.qty}x)</span><b>${rp(c.price * c.qty)}</b></div>
   `).join('');
   openModal('checkoutModal');
 }
@@ -400,10 +563,10 @@ function completeTx(wa) {
   if (mode === "Buku Bon") bons.unshift({ name: cust, amount: total, date: new Date().toLocaleDateString("id-ID") });
 
   const tx = { id: "HN-" + Date.now().toString().slice(-5), date: new Date().toLocaleDateString("id-ID"), total, profit: total - cost, mode, items: [...cart] };
-  sales.unshift(tx); save();
+  sales.unshift(tx); save(); applyAccountUI();
 
   if (wa) {
-    let msg = `*STRUK HNPOS*\nNo: ${tx.id}\n----------------\n`;
+    let msg = `*STRUK ${account.store.toUpperCase()}*\nVia Hnpos | No: ${tx.id}\n----------------\n`;
     tx.items.forEach(i => msg += `${i.name} x${i.qty} = ${rp(i.price * i.qty)}\n`);
     msg += `----------------\n*TOTAL: ${rp(total)}* (${mode})`;
     window.location.href = "https://wa.me/?text=" + encodeURIComponent(msg);
@@ -411,16 +574,17 @@ function completeTx(wa) {
   cart = []; closeModal('checkoutModal'); updateCart(); renderCatalog(); alert("Transaksi selesai!");
 }
 
+/* --- STOK & KEUANGAN --- */
 function addProduct() {
-  if (role === "Kasir") return alert("Khusus Owner!");
   const name = document.getElementById('pName').value.trim();
-  const cat = document.getElementById('pCat').value;
+  const cat = document.getElementById('pCat').value.trim() || "Umum";
   const code = document.getElementById('pCode').value.trim() || String(Date.now()).slice(-5);
   const cost = Number(document.getElementById('pCost').value || 0);
   const price = Number(document.getElementById('pPrice').value || 0);
   const stock = Number(document.getElementById('pStock').value || 0);
-  if (!name || !price) return alert("Nama & harga wajib diisi!");
+  if (!name || !price) return alert("Nama dan harga wajib diisi!");
   items.unshift({ id: Date.now(), code, name, cat, cost, price, stock });
+  ['pName', 'pCat', 'pCode', 'pCost', 'pPrice', 'pStock'].forEach(id => document.getElementById(id).value = "");
   save(); renderCats(); renderCatalog(); renderStock();
 }
 
@@ -453,7 +617,7 @@ function renderFinance() {
   const expSum = exps.reduce((a, b) => a + b.val, 0);
   const bonSum = bons.reduce((a, b) => a + b.amount, 0);
   document.getElementById('finOmzet').textContent = rp(omzet);
-  document.getElementById('finProfit').textContent = role === "Owner" ? rp(gross - expSum) : "Terkunci";
+  document.getElementById('finProfit').textContent = account && account.plan === "GRATIS" ? "Paket PRO" : rp(gross - expSum);
   document.getElementById('finBon').textContent = rp(bonSum);
   document.getElementById('finExp').textContent = rp(expSum);
 
@@ -461,11 +625,6 @@ function renderFinance() {
     ...bons.map((b, i) => `<div class="line"><span>📒 Bon: <b>${b.name}</b></span><button class="btn-sec" onclick="bons.splice(${i},1);save();renderFinance();">Lunas (${rp(b.amount)})</button></div>`),
     ...sales.slice(0, 8).map(s => `<div class="line"><span>${s.id} (${s.mode})</span><b>${rp(s.total)}</b></div>`)
   ].join('') || "<small>Belum ada catatan.</small>";
-}
-
-function sendDailyWA() {
-  const msg = `*LAPORAN HNPOS*\nOmzet: ${document.getElementById('finOmzet').textContent}\nLaba Bersih: ${document.getElementById('finProfit').textContent}\nPiutang Bon: ${document.getElementById('finBon').textContent}`;
-  window.location.href = "https://wa.me/?text=" + encodeURIComponent(msg);
 }
 
 function importCSV(e) {
@@ -484,41 +643,28 @@ function importCSV(e) {
 function exportCSV() {
   let csv = "ID,Tanggal,Metode,Total,Laba\n";
   sales.forEach(s => csv += `"${s.id}","${s.date}","${s.mode}",${s.total},${s.profit}\n`);
-  const a = document.createElement('a'); a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv); a.download = "Hnpos_v31.csv"; a.click();
+  const a = document.createElement('a'); a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv); a.download = "Laporan_Hnpos.csv"; a.click();
 }
 
 function backupData() {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ items, sales, bons, exps })], { type: "application/json" }));
-  a.download = "Backup_Hnpos_v31.json"; a.click();
-}
-
-function loadPortal() {
-  const u = document.getElementById('siteUrl').value.trim();
-  if (u.startsWith('http')) { localStorage.setItem('hn31_site', u); document.getElementById('portalFrame').src = u; }
-}
-
-function switchRole() {
-  const r = document.getElementById('rolePick').value;
-  const p = document.getElementById('pinPick').value;
-  if ((r === "Owner" && p !== "9999") || (r === "Kasir" && p !== "1111")) return alert("PIN salah!");
-  role = r; document.getElementById('roleBadge').textContent = `${role} • PIN`;
-  save(); closeModal('userModal'); renderFinance();
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ account, items, sales, bons, exps })], { type: "application/json" }));
+  a.download = "Backup_Hnpos.json"; a.click();
 }
 
 function switchNav(view, el) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   el.classList.add('active');
-  ['kasir', 'stok', 'keuangan', 'lainnya'].forEach(v => document.getElementById('view-' + v).classList.toggle('hidden', v !== view));
+  ['kasir', 'stok', 'keuangan', 'akun'].forEach(v => document.getElementById('view-' + v).classList.toggle('hidden', v !== view));
   document.getElementById('floatingCart').style.display = view === 'kasir' ? 'flex' : 'none';
   if (view === 'stok') renderStock();
   if (view === 'keuangan') renderFinance();
+  if (view === 'akun') applyAccountUI();
 }
 
-document.getElementById('roleBadge').textContent = `${role} • PIN`;
-const savedSite = localStorage.getItem('hn31_site');
-if (savedSite) { document.getElementById('siteUrl').value = savedSite; document.getElementById('portalFrame').src = savedSite; }
-renderCats(); renderCatalog();
+checkAuth();
+renderCats();
+renderCatalog();
 </script>
 </body>
 </html>
