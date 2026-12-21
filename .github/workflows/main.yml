@@ -1,9 +1,14 @@
-name: Build Hnpos Release APK
+name: Build & Release Hnpos (APK + AAB)
 
 on:
   push:
     branches: [ main ]
+    tags:
+      - 'v*'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -25,25 +30,41 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Decode Keystore and Build APK
+      - name: Decode Keystore and Build APK + AAB
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           ALIAS: ${{ secrets.ALIAS }}
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          mkdir -p output-apk
+          mkdir -p release-files
           if [ -n "$SIGNING_KEY" ]; then
             echo "$SIGNING_KEY" | base64 --decode > app/release.jks
-            ./gradlew assembleRelease
-            cp app/build/outputs/apk/release/*.apk output-apk/Hnpos.apk
+            ./gradlew assembleRelease bundleRelease
+            cp app/build/outputs/apk/release/*.apk release-files/Hnpos.apk
+            cp app/build/outputs/bundle/release/*.aab release-files/Hnpos.aab
           else
             ./gradlew assembleDebug
-            cp app/build/outputs/apk/debug/*.apk output-apk/Hnpos.apk
+            cp app/build/outputs/apk/debug/*.apk release-files/Hnpos.apk
           fi
 
-      - name: Upload Hnpos APK
+      - name: Upload Artifacts (Always Available)
         uses: actions/upload-artifact@v4
         with:
-          name: Hnpos-apk
-          path: output-apk/Hnpos.apk
+          name: Hnpos-Release-Files
+          path: release-files/*
+
+      - name: Publish Official GitHub Release (On Tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Hnpos Kasir Multi-Usaha ${{ github.ref_name }}"
+          body: |
+            ### Rilis Resmi Aplikasi Kasir Hnpos (${{ github.ref_name }})
+            - **Hnpos.apk**: Unduh dan instal langsung di perangkat Android (Warung, Retail, Cafe, Jasa).
+            - **Hnpos.aab**: Android App Bundle resmi untuk publikasi Google Play Console.
+            - **Keamanan**: Ditandatangani dengan Release Keystore (`com.hhn0102.hnpos`), R8 Obfuscation, dan HTTPS-only.
+            - **Kontak & Dukungan**: Nasrulloh (`@hhn0102`) | WhatsApp `0838-3410-3078`.
+          files: release-files/*
+          draft: false
+          prerelease: false
