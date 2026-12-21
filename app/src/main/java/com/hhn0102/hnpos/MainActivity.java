@@ -23,6 +23,7 @@ public class MainActivity extends AppCompatActivity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        setTheme(R.style.Theme_Hnpos_Main);
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
         setContentView(webView);
