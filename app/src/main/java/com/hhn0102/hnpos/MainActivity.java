@@ -1,67 +1,54 @@
 package com.hhn0102.hnpos;
 
-import android.Manifest;
-import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
-import android.webkit.PermissionRequest;
-import android.webkit.WebChromeClient;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
+import java.util.concurrent.Executor;
 
 public class MainActivity extends AppCompatActivity {
     private WebView webView;
 
-    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         setTheme(R.style.Theme_Hnpos_Main);
         super.onCreate(savedInstanceState);
+
         webView = new WebView(this);
         setContentView(webView);
-
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 101);
-        }
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
 
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public void onPermissionRequest(final PermissionRequest request) {
-                request.grant(request.getResources());
-            }
-        });
+        webView.addJavascriptInterface(new HnposSecurityBridge(), "HnposSecurity");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
                 if (url.startsWith("https://wa.me/") || url.startsWith("whatsapp://")) {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                    } catch (Exception ignored) {}
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                     return true;
                 }
-                return false;
+                return !url.startsWith("file:///android_asset/");
             }
         });
-
-        webView.loadUrl("file:///android_asset/index.html");
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -73,5 +60,44 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         });
+
+        webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    public class HnposSecurityBridge {
+        @JavascriptInterface
+        public void authenticateBiometric(final String actionTag) {
+            runOnUiThread(() -> {
+                BiometricManager bm = BiometricManager.from(MainActivity.this);
+                int canAuth = bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+                if (canAuth != BiometricManager.BIOMETRIC_SUCCESS) {
+                    webView.evaluateJavascript("window.onBiometricResult('" + actionTag + "', true)", null);
+                    return;
+                }
+                Executor executor = ContextCompat.getMainExecutor(MainActivity.this);
+                BiometricPrompt prompt = new BiometricPrompt(MainActivity.this, executor, new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                        webView.evaluateJavascript("window.onBiometricResult('" + actionTag + "', true)", null);
+                    }
+                    @Override
+                    public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                        webView.evaluateJavascript("window.onBiometricResult('" + actionTag + "', false)", null);
+                    }
+                });
+                BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
+                        .setTitle("Verifikasi Keamanan Hnpos")
+                        .setSubtitle("Gunakan sidik jari, wajah, atau kunci perangkat")
+                        .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                        .build();
+                prompt.authenticate(info);
+            });
+        }
+
+        @JavascriptInterface
+        public String getSecurityStatus() {
+            boolean isDebug = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+            return isDebug ? "DEBUG_MODE" : "VERIFIED_RELEASE";
+        }
     }
 }
