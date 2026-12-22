@@ -32,8 +32,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Executor;
@@ -43,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
     private BluetoothSocket btSocket;
     private OutputStream btOut;
     private String connectedPrinterName = "";
+    private PermissionRequest pendingWebPermission;
     private static final UUID SPP_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -80,11 +79,13 @@ public class MainActivity extends AppCompatActivity {
             public void onPermissionRequest(final PermissionRequest request) {
                 runOnUiThread(() -> {
                     if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
-                            != PackageManager.PERMISSION_GRANTED) {
+                            == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(request.getResources());
+                    } else {
+                        pendingWebPermission = request;
                         ActivityCompat.requestPermissions(MainActivity.this,
                                 new String[]{Manifest.permission.CAMERA}, 101);
                     }
-                    request.grant(request.getResources());
                 });
             }
         });
@@ -117,7 +118,29 @@ public class MainActivity extends AppCompatActivity {
         webView.loadUrl("file:///android_asset/index.html");
     }
 
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 101) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                if (pendingWebPermission != null) {
+                    pendingWebPermission.grant(pendingWebPermission.getResources());
+                    pendingWebPermission = null;
+                }
+                webView.evaluateJavascript("if(window.restartScannerCamera) window.restartScannerCamera();", null);
+            }
+        } else if (requestCode == 102) {
+            webView.evaluateJavascript("if(window.refreshPrinters) window.refreshPrinters();", null);
+        }
+    }
+
     public class HnposNativeBridge {
+        @JavascriptInterface
+        public boolean hasCameraPermission() {
+            return ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
+                    == PackageManager.PERMISSION_GRANTED;
+        }
+
         @JavascriptInterface
         public void requestCameraPermission() {
             runOnUiThread(() -> {
@@ -172,11 +195,6 @@ public class MainActivity extends AppCompatActivity {
                 connectedPrinterName = "";
                 return "ERR:" + e.getMessage();
             }
-        }
-
-        @JavascriptInterface
-        public String getConnectedPrinter() {
-            return connectedPrinterName;
         }
 
         @JavascriptInterface
