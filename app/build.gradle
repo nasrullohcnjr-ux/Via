@@ -8,8 +8,8 @@ android {
         applicationId "com.hhn0102.hnpos"
         minSdk 24
         targetSdk 36
-        versionCode 9
-        versionName "5.1"
+        versionCode 10
+        versionName "6.0"
         setProperty("archivesBaseName", "Hnpos")
     }
 
