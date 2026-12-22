@@ -6,5 +6,7 @@
     </style>
     <style name="Theme.Hnpos.Main" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:statusBarColor">@color/hnpos_green</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:fitsSystemWindows">true</item>
     </style>
 </resources>
