@@ -1,10 +1,7 @@
 package com.hhn0102.hnpos;
 
 import android.content.Intent;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -17,6 +14,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import java.util.concurrent.Executor;
 
 public class MainActivity extends AppCompatActivity {
@@ -29,6 +29,13 @@ public class MainActivity extends AppCompatActivity {
 
         webView = new WebView(this);
         setContentView(webView);
+
+        // Perbaikan Edge-to-Edge Android 15/16: Beri padding otomatis agar tidak menabrak Status Bar & Tombol Bawah HP
+        ViewCompat.setOnApplyWindowInsetsListener(webView, (v, windowInsets) -> {
+            Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -92,12 +99,6 @@ public class MainActivity extends AppCompatActivity {
                         .build();
                 prompt.authenticate(info);
             });
-        }
-
-        @JavascriptInterface
-        public String getSecurityStatus() {
-            boolean isDebug = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-            return isDebug ? "DEBUG_MODE" : "VERIFIED_RELEASE";
         }
     }
 }
